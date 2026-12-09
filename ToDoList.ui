@@ -1,0 +1,495 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>380</width>
+    <height>588</height>
+   </rect>
+  </property>
+  <property name="sizePolicy">
+   <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
+    <horstretch>0</horstretch>
+    <verstretch>0</verstretch>
+   </sizepolicy>
+  </property>
+  <property name="minimumSize">
+   <size>
+    <width>380</width>
+    <height>588</height>
+   </size>
+  </property>
+  <property name="maximumSize">
+   <size>
+    <width>380</width>
+    <height>588</height>
+   </size>
+  </property>
+  <property name="windowTitle">
+   <string>MainWindow</string>
+  </property>
+  <property name="styleSheet">
+   <string notr="true">/* =====================================================
+   CRISTAL ESMERILADO  -  ToDoList
+   Fondo: helechos en verde profundo (Pexels, foto de Misho Chachanidze)
+   Paleta: cristal blanco translucido mate, texto blanco, acento dorado #f2c94c
+   Botones: contorno verde (Agregar), azul (Actualizar), rojo (Eliminar)
+   ===================================================== */
+
+* {
+    font-family: &quot;Poppins&quot;, &quot;Adwaita Sans&quot;, &quot;Inter&quot;, &quot;Segoe UI&quot;, &quot;Helvetica Neue&quot;, sans-serif;
+    font-size: 10pt;
+    color: #ffffff;
+}
+
+/* ---------- Ventana: fondo de helechos ---------- */
+QMainWindow#MainWindow {
+    border-image: url(img/fondo_helechos.jpg) 0 0 0 0 stretch stretch;
+}
+
+QWidget#centralwidget {
+    background: transparent;
+}
+
+QMenuBar {
+    background: transparent;
+    border: none;
+}
+
+QMenuBar::item {
+    background: transparent;
+}
+
+QStatusBar {
+    background: transparent;
+    color: rgba(255, 255, 255, 160);
+}
+
+QStatusBar::item {
+    border: none;
+}
+
+/* La ventana es de tamano fijo: se oculta el agarre de redimension */
+QSizeGrip {
+    image: none;
+    width: 0px;
+    height: 0px;
+}
+
+/* ---------- Efecto esmerilado ----------
+   QSS no tiene blur. Cada img/vidrio_*.jpg|png es el recorte difuminado
+   del fondo justo detras de su widget (coordenadas 1x de la ventana):
+     vidrio_texto      -&gt; editTarea      x=20  y=10  149x36
+     vidrio_agregar    -&gt; btnAgregar     x=175 y=11   82x34
+     vidrio_actualizar -&gt; btnActualizar  x=263 y=11   97x34
+     vidrio_lista      -&gt; lstTareas      x=20  y=62  340x428
+     vidrio_eliminar   -&gt; btnEliminar    x=20  y=496 340x34
+   Cada recorte tiene 12px extra de holgura a la derecha y abajo.
+   Si cambias el fondo o mueves/redimensionas un widget, hay que regenerarlo. */
+
+/* ---------- Campo de texto (cristal esmerilado) ---------- */
+QLineEdit#editTarea {
+    color: #ffffff;
+    background-color: rgba(255, 255, 255, 24);
+    background-image: url(img/vidrio_texto.jpg);
+    background-repeat: no-repeat;
+    background-position: top left;
+    background-origin: border;
+    background-clip: border;
+    border: 1px solid rgba(255, 255, 255, 40);
+    border-radius: 8px;
+    padding: 7px 10px;
+    selection-background-color: rgba(242, 201, 76, 190);
+    selection-color: #1d1604;
+}
+
+QLineEdit#editTarea:hover {
+    border: 1px solid rgba(255, 255, 255, 80);
+}
+
+QLineEdit#editTarea:focus {
+    border: 1px solid rgba(242, 201, 76, 210);
+}
+
+/* ---------- Botones (base comun) ---------- */
+QPushButton {
+    color: #ffffff;
+    font-weight: 600;
+    background-color: rgba(255, 255, 255, 26);
+    background-repeat: no-repeat;
+    background-position: top left;
+    background-origin: border;
+    background-clip: border;
+    border: 1px solid rgba(255, 255, 255, 36);
+    border-radius: 8px;
+    padding: 7px 12px;
+}
+
+QPushButton:hover {
+    background-color: rgba(255, 255, 255, 40);
+    border: 1px solid rgba(255, 255, 255, 70);
+}
+
+QPushButton:pressed {
+    background-color: rgba(255, 255, 255, 14);
+    border: 1px solid rgba(255, 255, 255, 50);
+    padding-top: 8px;
+    padding-bottom: 6px;
+}
+
+QPushButton:disabled {
+    color: rgba(255, 255, 255, 90);
+    background-color: rgba(255, 255, 255, 10);
+    border: 1px solid rgba(255, 255, 255, 20);
+}
+
+/* ---------- Botones de color: solo el contorno ----------
+   Agregar = verde, Actualizar = azul, Eliminar = rojo.
+   Interior: el mismo cristal esmerilado de la lista (recorte al 78%).
+   El color de fondo (22% visible) es neutro en reposo y toma el color
+   del boton en hover. Borde de 2px con padding 1px menor, asi el boton
+   mide lo mismo que con borde de 1px. */
+
+QPushButton#btnAgregar,
+QPushButton#btnActualizar,
+QPushButton#btnEliminar {
+    color: #ffffff;
+    background-color: rgb(45, 51, 49);
+    border-width: 2px;
+    border-style: solid;
+    padding: 6px 11px;
+}
+
+QPushButton#btnAgregar:pressed,
+QPushButton#btnActualizar:pressed,
+QPushButton#btnEliminar:pressed {
+    background-color: rgb(14, 18, 16);
+    padding-top: 7px;
+    padding-bottom: 5px;
+}
+
+/* Agregar: verde */
+QPushButton#btnAgregar {
+    background-image: url(img/vidrio_agregar.png);
+    border-color: #34d27f;
+}
+
+QPushButton#btnAgregar:hover {
+    background-color: #34d27f;
+    border-color: #7debb0;
+}
+
+QPushButton#btnAgregar:pressed {
+    background-color: rgb(16, 84, 50);
+    border-color: #34d27f;
+}
+
+/* Actualizar: azul */
+QPushButton#btnActualizar {
+    background-image: url(img/vidrio_actualizar.png);
+    border-color: #4c9bff;
+}
+
+QPushButton#btnActualizar:hover {
+    background-color: #4c9bff;
+    border-color: #95c4ff;
+}
+
+QPushButton#btnActualizar:pressed {
+    background-color: rgb(20, 56, 110);
+    border-color: #4c9bff;
+}
+
+/* Eliminar: rojo */
+QPushButton#btnEliminar {
+    background-image: url(img/vidrio_eliminar.png);
+    border-color: #ff5a5a;
+}
+
+QPushButton#btnEliminar:hover {
+    background-color: #ff5a5a;
+    border-color: #ff9a9a;
+}
+
+QPushButton#btnEliminar:pressed {
+    background-color: rgb(110, 24, 26);
+    border-color: #ff5a5a;
+}
+
+/* ---------- Lista: tarjeta de cristal esmerilado ---------- */
+QListWidget#lstTareas {
+    color: #e9ecf2;
+    /* Efecto esmerilado: ver img/vidrio_lista.jpg (bloque al inicio) */
+    background-color: rgba(255, 255, 255, 24);
+    background-image: url(img/vidrio_lista.jpg);
+    background-repeat: no-repeat;
+    background-position: top left;
+    background-origin: border;
+    background-clip: border;
+    background-attachment: fixed;
+    border: 1px solid rgba(255, 255, 255, 34);
+    border-radius: 12px;
+    padding: 8px;
+    outline: none;
+}
+
+QListWidget#lstTareas::item {
+    color: #e9ecf2;
+    background-color: transparent;
+    border: none;
+    border-left: 3px solid transparent;
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin: 1px 0px;
+}
+
+QListWidget#lstTareas::item:hover {
+    background-color: rgba(255, 255, 255, 16);
+}
+
+QListWidget#lstTareas::item:selected {
+    color: #ffffff;
+    background-color: rgba(255, 255, 255, 38);
+    border-left: 3px solid #f2c94c;
+}
+
+/* ---------- Barras de desplazamiento ---------- */
+QScrollBar:vertical {
+    background: transparent;
+    width: 7px;
+    margin: 8px 1px 8px 0px;
+}
+
+QScrollBar::handle:vertical {
+    background: rgba(255, 255, 255, 60);
+    border-radius: 3px;
+    min-height: 28px;
+}
+
+QScrollBar::handle:vertical:hover {
+    background: #f2c94c;
+}
+
+QScrollBar:horizontal {
+    background: transparent;
+    height: 7px;
+    margin: 0px 8px 1px 8px;
+}
+
+QScrollBar::handle:horizontal {
+    background: rgba(255, 255, 255, 60);
+    border-radius: 3px;
+    min-width: 28px;
+}
+
+QScrollBar::handle:horizontal:hover {
+    background: #f2c94c;
+}
+
+QScrollBar::add-line, QScrollBar::sub-line {
+    width: 0px;
+    height: 0px;
+    background: none;
+    border: none;
+}
+
+QScrollBar::add-page, QScrollBar::sub-page {
+    background: none;
+}
+
+/* ---------- Tooltip y cuadros de dialogo ---------- */
+QToolTip {
+    color: #ffffff;
+    background-color: #1c2a22;
+    border: 1px solid rgba(255, 255, 255, 60);
+    padding: 5px 8px;
+}
+
+QMessageBox {
+    background-color: #17241c;
+}
+
+QMessageBox QLabel {
+    color: #ffffff;
+}
+
+QMessageBox QPushButton {
+    min-width: 72px;
+}
+
+/* ---------- Margen derecho simetrico ----------
+   El layout original deja 20px a la izquierda y 0px a la derecha.
+   Con la ventana en 380px de ancho, este margen deja los elementos
+   en las mismas coordenadas que antes y un margen derecho de 20px. */
+QPushButton#btnActualizar,
+QListWidget#lstTareas,
+QPushButton#btnEliminar {
+    margin-right: 20px;
+}
+</string>
+  </property>
+  <widget class="QWidget" name="centralwidget">
+   <property name="minimumSize">
+    <size>
+     <width>380</width>
+     <height>540</height>
+    </size>
+   </property>
+   <property name="maximumSize">
+    <size>
+     <width>380</width>
+     <height>540</height>
+    </size>
+   </property>
+   <layout class="QGridLayout" name="gridLayout">
+    <item row="0" column="0">
+     <spacer name="verticalSpacer_2">
+      <property name="orientation">
+       <enum>Qt::Vertical</enum>
+      </property>
+      <property name="sizeType">
+       <enum>QSizePolicy::Preferred</enum>
+      </property>
+      <property name="sizeHint" stdset="0">
+       <size>
+        <width>20</width>
+        <height>10</height>
+       </size>
+      </property>
+     </spacer>
+    </item>
+    <item row="1" column="1" rowspan="2">
+     <layout class="QVBoxLayout" name="verticalLayout">
+      <item>
+       <layout class="QHBoxLayout" name="horizontalLayout">
+        <item>
+         <widget class="QLineEdit" name="editTarea"/>
+        </item>
+        <item>
+         <widget class="QPushButton" name="btnAgregar">
+          <property name="cursor">
+           <cursorShape>ClosedHandCursor</cursorShape>
+          </property>
+          <property name="focusPolicy">
+           <enum>Qt::StrongFocus</enum>
+          </property>
+          <property name="contextMenuPolicy">
+           <enum>Qt::CustomContextMenu</enum>
+          </property>
+          <property name="toolTip">
+           <string>Al precionar el boton se agregara a atu lista de tareas</string>
+          </property>
+          <property name="text">
+           <string>Agregar</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="btnActualizar">
+          <property name="text">
+           <string>Actualizar</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <spacer name="verticalSpacer">
+        <property name="orientation">
+         <enum>Qt::Vertical</enum>
+        </property>
+        <property name="sizeType">
+         <enum>QSizePolicy::Fixed</enum>
+        </property>
+        <property name="sizeHint" stdset="0">
+         <size>
+          <width>10</width>
+          <height>10</height>
+         </size>
+        </property>
+       </spacer>
+      </item>
+      <item>
+       <layout class="QVBoxLayout" name="verticalLayout_2">
+        <item>
+         <widget class="QListWidget" name="lstTareas"/>
+        </item>
+        <item>
+         <widget class="QPushButton" name="btnEliminar">
+          <property name="text">
+           <string>ELiminar</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+     </layout>
+    </item>
+    <item row="2" column="2">
+     <spacer name="horizontalSpacer_2">
+      <property name="orientation">
+       <enum>Qt::Horizontal</enum>
+      </property>
+      <property name="sizeType">
+       <enum>QSizePolicy::Preferred</enum>
+      </property>
+      <property name="sizeHint" stdset="0">
+       <size>
+        <width>10</width>
+        <height>20</height>
+       </size>
+      </property>
+     </spacer>
+    </item>
+    <item row="3" column="0">
+     <spacer name="verticalSpacer_3">
+      <property name="orientation">
+       <enum>Qt::Vertical</enum>
+      </property>
+      <property name="sizeType">
+       <enum>QSizePolicy::Preferred</enum>
+      </property>
+      <property name="sizeHint" stdset="0">
+       <size>
+        <width>20</width>
+        <height>10</height>
+       </size>
+      </property>
+     </spacer>
+    </item>
+    <item row="2" column="0">
+     <spacer name="horizontalSpacer">
+      <property name="orientation">
+       <enum>Qt::Horizontal</enum>
+      </property>
+      <property name="sizeType">
+       <enum>QSizePolicy::Preferred</enum>
+      </property>
+      <property name="sizeHint" stdset="0">
+       <size>
+        <width>10</width>
+        <height>20</height>
+       </size>
+      </property>
+     </spacer>
+    </item>
+   </layout>
+  </widget>
+  <widget class="QMenuBar" name="menubar">
+   <property name="geometry">
+    <rect>
+     <x>0</x>
+     <y>0</y>
+     <width>380</width>
+     <height>24</height>
+    </rect>
+   </property>
+  </widget>
+  <widget class="QStatusBar" name="statusbar"/>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
